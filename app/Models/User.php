@@ -46,4 +46,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    //user can have one store
+    public function store()
+    {
+        return $this->hasOne(Store::class);
+    }
 }
