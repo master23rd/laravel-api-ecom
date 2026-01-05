@@ -21,11 +21,11 @@ class StoreBallance extends Model
     //store balance is owned by one store
     public function store()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Store::class);
     }
 
-    public function storeBalance()
+    public function storeBallanceHistories()
     {
-        return $this->hasOne(StoreBallance::class);
+        return $this->hasMany(StoreBallanceHistory::class);
     }
 }
