@@ -12,7 +12,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('stores', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->uuid('user_id');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->string('name');
+            $table->string('username')->nullable();
+            $table->string('logo');
+            $table->text('about');
+            $table->string('phone');
+            $table->string('address_id');
+            $table->string('city');
+            $table->text('address');
+            $table->string('postal_code');
+            $table->boolean('is_verified')->default(false);
             $table->timestamps();
         });
     }

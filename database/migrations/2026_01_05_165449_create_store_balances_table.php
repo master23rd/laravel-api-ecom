@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('store_ballances', function (Blueprint $table) {
+        Schema::create('store_balances', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('store_id');
             $table->foreign('store_id')->references('id')->on('stores')->onDelete('cascade');
-            $table->decimal('balance', 26,2);
+            $table->decimal('balance', 26, 2);
             $table->timestamps();
         });
     }
