@@ -28,4 +28,9 @@ class StoreBallance extends Model
     {
         return $this->hasMany(StoreBallanceHistory::class);
     }
+
+    public function withDrawals()
+    {
+        return $this->hasMany(withDrawals::class)
+    }
 }
