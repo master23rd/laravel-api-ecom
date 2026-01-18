@@ -13,7 +13,7 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
-class UserController extends Controller implements HasMiddleware
+class UserController extends Controller
 {
     private UserRepositoryInterface $userRepository;
 
@@ -22,15 +22,15 @@ class UserController extends Controller implements HasMiddleware
         $this->userRepository = $userRepository;
     }
 
-    public static function middleware()
-    {
-        return [
-            new Middleware(PermissionMiddleware::using(['user-list|user-create|user-edit|user-delete']), only: ['index', 'getAllPaginated', 'show']),
-            new Middleware(PermissionMiddleware::using(['user-create']), only: ['store']),
-            new Middleware(PermissionMiddleware::using(['user-edit']), only: ['update']),
-            new Middleware(PermissionMiddleware::using(['user-delete']), only: ['destroy']),
-        ];
-    }
+    // public static function middleware()
+    // {
+    //     return [
+    //         new Middleware(PermissionMiddleware::using(['user-list|user-create|user-edit|user-delete']), only: ['index', 'getAllPaginated', 'show']),
+    //         new Middleware(PermissionMiddleware::using(['user-create']), only: ['store']),
+    //         new Middleware(PermissionMiddleware::using(['user-edit']), only: ['update']),
+    //         new Middleware(PermissionMiddleware::using(['user-delete']), only: ['destroy']),
+    //     ];
+    // }
 
     /**
      * Display a listing of the resource.
