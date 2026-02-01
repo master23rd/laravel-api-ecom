@@ -2,13 +2,17 @@
 
 namespace Database\Factories;
 
+use App\Models\Store;
+use App\Models\StoreBalance;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\StoreBalance>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\StoreBallance>
  */
 class StoreBalanceFactory extends Factory
 {
+    protected $model = StoreBalance::class;
+
     /**
      * Define the model's default state.
      *
@@ -17,7 +21,8 @@ class StoreBalanceFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'store_id' => Store::factory(),
+            'balance' => $this->faker->randomFloat(2, 0, 1000000)
         ];
     }
 }
