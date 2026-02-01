@@ -14,4 +14,8 @@ interface StoreBalanceRepositoryInterface
         ?string $search,
         ?int $rowPage,
     );
+
+    public function getById(
+        ?string $id
+    );
 }

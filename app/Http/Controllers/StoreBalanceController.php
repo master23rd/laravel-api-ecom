@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Http\Resources\PaginateResource;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\StoreBalanceResource;
 use App\Interfaces\StoreBalanceRepositoryInterface;
 use App\Models\StoreBalance;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Request;
+use PhpParser\Node\Stmt\TryCatch;
 
 class StoreBalanceController extends Controller
 {
@@ -56,19 +59,22 @@ class StoreBalanceController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
      * Display the specified resource.
      */
     public function show(string $id)
     {
-        //
+        try {
+            $storeBalance = $this->storeBalanceRepository->getById($id);
+            
+            if(!$storeBalance) {
+                return ResponseHelper::jsonResponse(true, 'Data User Tidak Ditemukan', null, 400);
+            }
+
+            return ResponseHelper::jsonResponse(true, 'Data User Berhasil Diambil', new StoreBalanceResource($storeBalance),200);
+
+        } catch (\Exception $e) {
+            return ResponseHelper::jsonResponse(false, $e->getMessage(), null, 500);
+        }
     }
 
     /**
