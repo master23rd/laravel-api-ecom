@@ -16,7 +16,7 @@ class StoreBalance extends Model
     ];
 
     protected $casts = [
-        'balanace' => 'decimal:2'
+        'balance' => 'decimal:2'
     ];
 
     public function scopeSearch($query, $search)
