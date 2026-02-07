@@ -6,6 +6,7 @@ use App\Interfaces\StoreBalanceRepositoryInterface;
 use App\Models\StoreBalance;
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class StoreBalanceRepository implements StoreBalanceRepositoryInterface
@@ -20,7 +21,7 @@ class StoreBalanceRepository implements StoreBalanceRepositoryInterface
                 //scope search on models
                 $query->search($search);
             }
-        });
+        })->with(['storeBalanceHistories']);
 
         if($limit) {
             $query->take($limit);
@@ -49,7 +50,16 @@ class StoreBalanceRepository implements StoreBalanceRepositoryInterface
     public function getById(
         ?string $id
     ) {
-        $query = StoreBalance::where('id', $id);
+        $query = StoreBalance::where('id', $id)->with(['storeBalanceHistories']);
+
+        return $query->first();
+    }
+
+    public function getByStore()
+    {
+        $user = Auth::user();
+
+        $query = StoreBalance::where('store_id', $user->store->id);
 
         return $query->first();
     }
@@ -75,7 +85,7 @@ class StoreBalanceRepository implements StoreBalanceRepositoryInterface
         }
     }
 
-    public function dehit(string $id, string $amount)
+    public function debit(string $id, string $amount)
     {
         DB::beginTransaction();
 
