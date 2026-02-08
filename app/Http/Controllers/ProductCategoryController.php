@@ -14,7 +14,7 @@ use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
-class ProductCategoryController extends Controller implements HasMiddleware
+class ProductCategoryController extends Controller
 {
     private ProductCategoryRepositoryInterface $productCategoryRepository;
 
@@ -78,7 +78,7 @@ class ProductCategoryController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ProductCategoryStoreRequest $request)
+    public function store(ProductCategoryResource $request)
     {
         $request = $request->validated();
 
