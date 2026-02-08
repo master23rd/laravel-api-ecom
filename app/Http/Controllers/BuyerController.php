@@ -13,7 +13,7 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
-class BuyerController extends Controller implements HasMiddleware
+class BuyerController extends Controller
 {
     private BuyerRepositoryInterface $buyerRepository;
 
@@ -22,15 +22,15 @@ class BuyerController extends Controller implements HasMiddleware
         $this->buyerRepository = $buyerRepository;
     }
 
-    public static function middleware()
-    {
-        return [
-            new Middleware(PermissionMiddleware::using(['buyer-list|buyer-create|buyer-edit|buyer-delete']), only: ['index', 'getAllPaginated', 'show']),
-            new Middleware(PermissionMiddleware::using(['buyer-create']), only: ['store']),
-            new Middleware(PermissionMiddleware::using(['buyer-edit']), only: ['update']),
-            new Middleware(PermissionMiddleware::using(['buyer-delete']), only: ['destroy']),
-        ];
-    }
+    // public static function middleware()
+    // {
+    //     return [
+    //         new Middleware(PermissionMiddleware::using(['buyer-list|buyer-create|buyer-edit|buyer-delete']), only: ['index', 'getAllPaginated', 'show']),
+    //         new Middleware(PermissionMiddleware::using(['buyer-create']), only: ['store']),
+    //         new Middleware(PermissionMiddleware::using(['buyer-edit']), only: ['update']),
+    //         new Middleware(PermissionMiddleware::using(['buyer-delete']), only: ['destroy']),
+    //     ];
+    // }
 
     /**
      * Display a listing of the resource.
