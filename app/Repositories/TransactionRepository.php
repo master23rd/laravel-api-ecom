@@ -1,0 +1,267 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Interfaces\TransactionRepositoryInterface;
+use App\Models\Product;
+use App\Models\Store;
+use App\Models\Transaction;
+use Exception;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class TransactionRepository implements TransactionRepositoryInterface
+{
+    public function getAll(
+        ?string $search,
+        ?int $limit,
+        bool $exceute
+    ) {
+        $query = Transaction::where(function ($query) use ($search) {
+            if ($search) {
+                $query->search($search);
+            }
+        });
+
+        // if (auth()->user()->hasRole('store')) {
+        //     $query->where('store_id', auth()->user()->store->id ?? null);
+        // }
+
+        // if (auth()->user()->hasRole('buyer')) {
+        //     $query->where('buyer_id', auth()->user()->buyer->id ?? null);
+        // }
+
+        // $query->orderBy('created_at', 'desc');
+
+        if ($limit) {
+            $query->take($limit);
+        }
+
+        if ($exceute) {
+            return $query->get();
+        }
+
+        return $query;
+    }
+
+    public function getAllPaginated(
+        ?string $search,
+        ?int $rowPerPage
+    ) {
+        $query = $this->getAll(
+            $search,
+            null,
+            false
+        );
+
+        return $query->paginate($rowPerPage);
+    }
+
+    public function getById(
+        string $id
+    ) {
+        $query = Transaction::where('id', $id)->with('transactionDetails.product.productImages');
+
+        return $query->first();
+    }
+
+    public function getByCode(
+        string $code
+    ) {
+        $query = Transaction::where('code', $code);
+
+        return $query->first();
+    }
+
+    public function create(
+        array $data
+    ) {
+        DB::beginTransaction();
+
+        try {
+            $transaction = new Transaction;
+            $transaction->code = 'BLUE' . str_pad(mt_rand(1, 99999), 5, '0', STR_PAD_LEFT);
+            $transaction->buyer_id = $data['buyer_id'];
+            $transaction->store_id = $data['store_id'];
+            $transaction->address_id = $data['address_id'];
+            $transaction->address = $data['address'];
+            $transaction->city = $data['city'];
+            $transaction->postal_code = $data['postal_code'];
+            $transaction->shipping = $data['shipping'];
+            $transaction->shipping_type = $data['shipping_type'];
+            $transaction->shipping_cost = 0;
+            $transaction->tax = 0;
+            $transaction->grand_total = 0;
+            $transaction->save();
+
+            $transactionDetailRepository = new TransactionDetailRepository;
+
+            $transactionDetails = [];
+
+            foreach ($data['products'] as $transactionDetail) {
+                $transactionDetail = $transactionDetailRepository->create([
+                    'transaction_id' => $transaction->id,
+                    'product_id' => $transactionDetail['product_id'],
+                    'qty' => $transactionDetail['qty']
+                ]);
+
+                $transactionDetails[] = $transactionDetail;
+            }
+
+            $subtotal = array_reduce($transactionDetails, function ($carry, $item) {
+                return $carry + $item->subtotal;
+            }, 0);
+
+            $weight = $this->getTotalWeight($transactionDetails);
+
+            Log::info($weight);
+
+            $calculation = $this->calculateShippingAndTax($data, $subtotal, $weight);
+
+            $transaction->shipping_cost = $calculation['shipping_cost'];
+            $transaction->tax = $calculation['tax'];
+            $transaction->grand_total = $calculation['grand_total'];
+            $transaction->save();
+
+            DB::commit();
+
+            // // Set your Merchant Server Key
+            // \Midtrans\Config::$serverKey = config('midtrans.serverKey');
+            // // Set to Development/Sandbox Environment (default). Set to true for Production Environment (accept real transaction).
+            // \Midtrans\Config::$isProduction = config('midtrans.isProduction');
+            // // Set sanitization on (default)
+            // \Midtrans\Config::$isSanitized = config('midtrans.isSanitized');
+            // // Set 3DS transaction for credit card to true
+            // \Midtrans\Config::$is3ds = config('midtrans.is3ds');
+
+            // $params = array(
+            //     'transaction_details' => array(
+            //         'order_id' => $transaction->code,
+            //         'gross_amount' => $transaction->grand_total
+            //     ),
+            //     'customer_details' => array(
+            //         'first_name' => $transaction->buyer->name,
+            //         'email' => $transaction->buyer->email,
+            //     ),
+            // );
+
+            // $snapToken = \Midtrans\Snap::getSnapToken($params);
+
+            // $transaction->snap_token = $snapToken;
+
+            return $transaction;
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function delete(
+        string $id
+    ) {
+        DB::beginTransaction();
+
+        try {
+            $transaction = Transaction::find($id);
+            $transaction->delete();
+
+            DB::commit();
+
+            return $transaction;
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function updateStatus(
+        string $id,
+        array $data
+    ) {
+        DB::beginTransaction();
+
+        try {
+            $transaction = Transaction::find($id);
+
+            if (isset($data['tracking_number'])) {
+                $transaction->tracking_number = $data['tracking_number'];
+            }
+
+            if (isset($data['delivery_proof'])) {
+                $transaction->delivery_proof = $data['delivery_proof']->store('assets/transaction', 'public');
+            }
+
+            $transaction->delivery_status = $data['delivery_status'];
+            $transaction->save();
+
+            DB::commit();
+
+            return $transaction;
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    private function getTotalWeight(array $transactionDetails): float
+    {
+        $productIds = collect($transactionDetails)->pluck('product_id')->toArray();
+        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+
+        $totalWeight = 0;
+
+        foreach ($transactionDetails as $item) {
+            $product = $products[$item['product_id']] ?? null;
+
+            if ($product) {
+                $totalWeight += $product->weight * $item['qty'];
+            }
+        }
+
+        return $totalWeight;
+    }
+
+    private function calculateShippingAndTax(array $data, float $subtotal, float $weight): array
+    {
+        Log::info('Weight:', [$weight]);
+
+        $origin = Store::find($data['store_id'])->address_id;
+        $destination = $data['address_id'];
+
+        $response = Http::asForm()->withHeaders([
+            'key' => env('KEY_RAJA_ONGKIR'),
+            'Content-Type' => 'application/x-www-form-urlencoded'
+        ])->post('https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost', [
+            'origin' => $origin,
+            'destination' => $destination,
+            'weight' => $weight,
+            'courier' => 'jne:sicepat:ide:sap:jnt:ninja:tiki:lion:anteraja:pos:ncs:rex:rpx:sentral:star:wahana:dse',
+            'price' => 'lowest'
+        ]);
+
+        $result = $response->json();
+
+        $shippingCost = 0;
+
+        foreach ($result['data'] as $courier) {
+            if (
+                strtolower($courier['code']) === strtolower($data['shipping']) &&
+                strtoupper($courier['service']) === strtoupper($data['shipping_type'])
+            ) {
+                $shippingCost = $courier['cost'];
+                break;
+            }
+        }
+
+
+        return [
+            'shipping_cost' => round($shippingCost),
+            'tax' => round($subtotal * 0.11),
+            'grand_total' => round($subtotal * 1.11 + $shippingCost)
+        ];
+    }
+}
