@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Interfaces;
+
+interface ProductRepositoryInterface
+{
+    public function getAll(
+        ?string $search,
+        ?string $storeId,
+        ?string $productCategoryId,
+        ?int $limit,
+        ?bool $random,
+        bool $exceute
+    );
+
+    public function getAllPaginated(
+        ?string $search,
+        ?string $storeId,
+        ?string $productCategoryId,
+        ?int $rowPerPage
+    );
+
+    public function getById(
+        string $id
+    );
+
+    public function getBySlug(
+        string $slug
+    );
+
+    public function create(
+        array $data
+    );
+
+    public function update(
+        string $id,
+        array $data
+    );
+
+    public function delete(
+        string $id
+    );
+}
