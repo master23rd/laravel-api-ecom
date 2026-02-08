@@ -55,12 +55,12 @@ class ProductUpdateRequest extends FormRequest
         ];
     }
 
-    public function prepareForValidation()
-    {
-        $user = Auth::user();
+    // public function prepareForValidation()
+    // {
+    //     $user = Auth::user();
 
-        if ($user->hasRole('store')) {
-            $this->merge(['store_id' => $user->store->id]);
-        }
-    }
+    //     if ($user->hasRole('store')) {
+    //         $this->merge(['store_id' => $user->store->id]);
+    //     }
+    // }
 }
