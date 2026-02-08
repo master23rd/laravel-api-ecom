@@ -78,7 +78,7 @@ class ProductCategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ProductCategoryResource $request)
+    public function store(ProductCategoryStoreRequest $request)
     {
         $request = $request->validated();
 

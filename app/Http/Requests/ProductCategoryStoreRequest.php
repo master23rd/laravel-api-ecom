@@ -7,14 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class ProductCategoryStoreRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
@@ -22,7 +14,22 @@ class ProductCategoryStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'parent_id' => 'nullable|exists:product_categories,id',
+            'image' => 'nullable|mimes:png,jpg,svg|max:2048',
+            'name' => 'required|string|max:255|unique:product_categories',
+            'tagline' => 'nullable|string|max:255',
+            'description' => 'required|string'
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'parent_id' => 'Kategori Induk',
+            'image' => 'Foto',
+            'name' => 'Nama Kategori',
+            'tagline' => 'Tagline',
+            'description' => 'Deskripsi',
         ];
     }
 }
