@@ -67,10 +67,10 @@ class StoreBalanceController extends Controller
             $storeBalance = $this->storeBalanceRepository->getById($id);
             
             if(!$storeBalance) {
-                return ResponseHelper::jsonResponse(true, 'Data User Tidak Ditemukan', null, 400);
+                return ResponseHelper::jsonResponse(true, 'Data Dompet Toko Tidak Ditemukan', null, 400);
             }
 
-            return ResponseHelper::jsonResponse(true, 'Data User Berhasil Diambil', new StoreBalanceResource($storeBalance),200);
+            return ResponseHelper::jsonResponse(true, 'Data Dompet Toko Berhasil Diambil', new StoreBalanceResource($storeBalance),200);
 
         } catch (\Exception $e) {
             return ResponseHelper::jsonResponse(false, $e->getMessage(), null, 500);

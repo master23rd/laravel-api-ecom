@@ -22,9 +22,9 @@ class StoreSeeder extends Seeder
                 'store_balance_id' => $storeBalance->id,
                 'amount' => $storeBalance->balance
             ]);
-            // Withdrawal::factory()->count(1)->create([
-            //     'store_balance_id' => $storeBalance->id
-            // ]);
+            Withdrawal::factory()->count(1)->create([
+                'store_balance_id' => $storeBalance->id
+            ]);
         });
     }
 }
