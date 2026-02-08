@@ -26,12 +26,12 @@ class StoreFactory extends Factory
         $name = $this->faker->company();
 
         return [
-            // 'user_id' => User::factory()->hasAttached(
-            //     config('permission.models.role')::where('name', 'store')->first(),
-            //     [],
-            //     'roles'
-            // ),
-            'user_id' => User::factory(),
+            'user_id' => User::factory()->hasAttached(
+                config('permission.models.role')::where('name', 'store')->first(),
+                [],
+                'roles'
+            ),
+            //'user_id' => User::factory(),
             'name' => $name,
             'username' => Str::slug($name) . '-s.' . rand(100000, 999999),
             'logo' => $imageHelper->storeAndResizeImage(
