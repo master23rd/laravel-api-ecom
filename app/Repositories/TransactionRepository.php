@@ -126,29 +126,29 @@ class TransactionRepository implements TransactionRepositoryInterface
 
             DB::commit();
 
-            // // Set your Merchant Server Key
-            // \Midtrans\Config::$serverKey = config('midtrans.serverKey');
-            // // Set to Development/Sandbox Environment (default). Set to true for Production Environment (accept real transaction).
-            // \Midtrans\Config::$isProduction = config('midtrans.isProduction');
-            // // Set sanitization on (default)
-            // \Midtrans\Config::$isSanitized = config('midtrans.isSanitized');
-            // // Set 3DS transaction for credit card to true
-            // \Midtrans\Config::$is3ds = config('midtrans.is3ds');
+            // Set your Merchant Server Key
+            \Midtrans\Config::$serverKey = config('midtrans.serverKey');
+            // Set to Development/Sandbox Environment (default). Set to true for Production Environment (accept real transaction).
+            \Midtrans\Config::$isProduction = config('midtrans.isProduction');
+            // Set sanitization on (default)
+            \Midtrans\Config::$isSanitized = config('midtrans.isSanitized');
+            // Set 3DS transaction for credit card to true
+            \Midtrans\Config::$is3ds = config('midtrans.is3ds');
 
-            // $params = array(
-            //     'transaction_details' => array(
-            //         'order_id' => $transaction->code,
-            //         'gross_amount' => $transaction->grand_total
-            //     ),
-            //     'customer_details' => array(
-            //         'first_name' => $transaction->buyer->name,
-            //         'email' => $transaction->buyer->email,
-            //     ),
-            // );
+            $params = array(
+                'transaction_details' => array(
+                    'order_id' => $transaction->code,
+                    'gross_amount' => $transaction->grand_total
+                ),
+                'customer_details' => array(
+                    'first_name' => $transaction->buyer->name,
+                    'email' => $transaction->buyer->email,
+                ),
+            );
 
-            // $snapToken = \Midtrans\Snap::getSnapToken($params);
+            $snapToken = \Midtrans\Snap::getSnapToken($params);
 
-            // $transaction->snap_token = $snapToken;
+            $transaction->snap_token = $snapToken;
 
             return $transaction;
         } catch (\Exception $e) {
