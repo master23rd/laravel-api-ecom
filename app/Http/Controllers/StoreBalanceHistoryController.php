@@ -11,8 +11,7 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
-//class StoreBalanceHistoryController extends Controller implements HasMiddleware
-class StoreBalanceHistoryController extends Controller
+class StoreBalanceHistoryController extends Controller implements HasMiddleware
 {
     private StoreBalanceHistoryRepositoryInterface $storeBalanceHistoryRepository;
 
@@ -20,12 +19,13 @@ class StoreBalanceHistoryController extends Controller
     {
         $this->storeBalanceHistoryRepository = $storeBalanceHistoryRepository;
     }
-    // public static function middleware()
-    // {
-    //     return [
-    //         new Middleware(PermissionMiddleware::using(['store-balance-history-list']), only: ['index', 'getAllPaginated', 'show']),
-    //     ];
-    // }
+    
+    public static function middleware()
+    {
+        return [
+            new Middleware(PermissionMiddleware::using(['store-balance-history-list']), only: ['index', 'getAllPaginated', 'show']),
+        ];
+    }
 
     /**
      * Display a listing of the resource.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BuyerController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
@@ -64,7 +65,7 @@ Route::get('product/slug/{slug}', [ProductController::class, 'showBySlug']);
 Route::get('store', [StoreController::class, 'index']);
 Route::get('store/username/{store}', [StoreController::class, 'showByUsername']);
 
-// Route::post('register', [AuthController::class, 'register']);
+Route::post('register', [AuthController::class, 'register']);
 // Route::post('login', [AuthController::class, 'login']);
 
 // Route::post('/midtrans-callback', [MidtransController::class, 'callback']);

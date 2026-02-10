@@ -14,7 +14,7 @@ use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
-class ProductCategoryController extends Controller
+class ProductCategoryController extends Controller implements HasMiddleware
 {
     private ProductCategoryRepositoryInterface $productCategoryRepository;
 
@@ -23,17 +23,17 @@ class ProductCategoryController extends Controller
         $this->productCategoryRepository = $productCategoryRepository;
     }
 
-    // public static function middleware()
-    // {
-    //     if (Auth::check()) {
-    //         return [
-    //             new Middleware(PermissionMiddleware::using(['product-category-list|product-category-create|product-category-edit|product-category-delete']), only: ['index', 'getAllPaginated', 'show', 'showBySlug']),
-    //             new Middleware(PermissionMiddleware::using(['product-category-create']), only: ['store']),
-    //             new Middleware(PermissionMiddleware::using(['product-category-edit']), only: ['update']),
-    //             new Middleware(PermissionMiddleware::using(['product-category-delete']), only: ['destroy']),
-    //         ];
-    //     }
-    // }
+    public static function middleware()
+    {
+        if (Auth::check()) {
+            return [
+                new Middleware(PermissionMiddleware::using(['product-category-list|product-category-create|product-category-edit|product-category-delete']), only: ['index', 'getAllPaginated', 'show', 'showBySlug']),
+                new Middleware(PermissionMiddleware::using(['product-category-create']), only: ['store']),
+                new Middleware(PermissionMiddleware::using(['product-category-edit']), only: ['update']),
+                new Middleware(PermissionMiddleware::using(['product-category-delete']), only: ['destroy']),
+            ];
+        }
+    }
 
     /**
      * Display a listing of the resource.
