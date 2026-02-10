@@ -20,7 +20,7 @@ class AuthRepository implements AuthRepositoryInterface
             $user->email = $data['email'];
             $user->password = bcrypt($data['password']);
             $user->save();
-
+            
             $user->assignRole($data['role']);
 
             if ($data['role'] == 'buyer') {
@@ -75,6 +75,7 @@ class AuthRepository implements AuthRepositoryInterface
 
             $user = Auth::user();
             $user->permissions = $user->roles->flatMap->permissions->pluck('name');
+            $user->token = $user->createToken('auth_token')->plainTextToken;
 
             DB::commit();
 

@@ -14,12 +14,18 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $role = $this->roles->first()->name ?? '-';
+
         return [
             'id' => $this->id,
+            'profile_picture' => asset('storage/' . $this->profile_picture),
             'name' => $this->name,
             'email' => $this->email,
-            'role' => 'admin',
+            'role' => $role,
+            'permissions' => $this->permissions,
+            'token' => $this->token,
+            'store' => $role === 'store' ? $this->store : null,
+            'buyer' => $role === 'buyer' ? $this->buyer : null,
         ];
-        //return parent::toArray($request);
     }
 }

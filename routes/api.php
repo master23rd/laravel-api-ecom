@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BuyerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
@@ -11,28 +13,30 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WithdrawalController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Route::get('/user', function (Request $request) {
-//     return $request->user();
-// })->middleware('auth:sanctum');
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [AuthController::class, 'me']);
+    Route::post('logout', [AuthController::class, 'logout']);
 
-Route::middleware('auth:sanctum')->group(function(){
-    Route::apiResource('user',UserController::class);
+    // Route::get('dashboard', [DashboardController::class, 'getDashboardData']);
+
+    Route::apiResource('user', UserController::class);
     Route::get('user/all/paginated', [UserController::class, 'getAllPaginated']);
 
     Route::apiResource('store', StoreController::class);
-    Route::get('store/all/paginated',[StoreController::class, 'getAllPaginated']);
-    Route::post('store/{id}/verified',[StoreController::class, 'updateVerifiedStatus']);
+    Route::get('store/all/paginated', [StoreController::class, 'getAllPaginated']);
+    Route::post('store/{id}/verified', [StoreController::class, 'updateVerifiedStatus']);
+    Route::get('my-store', [StoreController::class, 'showByUser']);
 
-    Route::apiResource('store-balance', StoreBalanceController::class)->except(['store','update','delete']);
-    Route::get('store-balance/all/paginated', [StoreBalanceController::class,'getAllPaginated']);
+    Route::apiResource('store-balance', StoreBalanceController::class)->except(['store', 'update', 'delete']);
+    Route::get('store-balance/all/paginated', [StoreBalanceController::class, 'getAllPaginated']);
+    Route::get('my-store-balance', [StoreBalanceController::class, 'showByStore']);
 
-    Route::apiResource('store-balance-history',StoreBalanceHistoryController::class)->except(['store','update','delete']);
-    Route::get('store-balance-history/all/paginated',[StoreBalanceHistoryController::class, 'getAllPaginated']);
+    Route::apiResource('store-balance-history', StoreBalanceHistoryController::class)->except(['store', 'update', 'delete']);
+    Route::get('store-balance-history/all/paginated', [StoreBalanceHistoryController::class, 'getAllPaginated']);
 
-    Route::apiResource('withdrawal', WithdrawalController::class)->except(['store','update','delete']);
+    Route::apiResource('withdrawal', WithdrawalController::class)->except(['update', 'delete']);
     Route::get('withdrawal/all/paginated', [WithdrawalController::class, 'getAllPaginated']);
     Route::post('withdrawal/{id}/approve', [WithdrawalController::class, 'approve']);
 
@@ -66,7 +70,6 @@ Route::get('store', [StoreController::class, 'index']);
 Route::get('store/username/{store}', [StoreController::class, 'showByUsername']);
 
 Route::post('register', [AuthController::class, 'register']);
-// Route::post('login', [AuthController::class, 'login']);
+Route::post('login', [AuthController::class, 'login']);
 
-// Route::post('/midtrans-callback', [MidtransController::class, 'callback']);
-
+//Route::post('/midtrans-callback', [MidtransController::class, 'callback']);
