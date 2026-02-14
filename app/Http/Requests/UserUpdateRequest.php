@@ -15,7 +15,8 @@ class UserUpdateRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'password' => 'nullable|min:8'
+            'password' => 'nullable|min:8',
+            'profile_picture' => 'nullable|image|mimes:png,jpg',
         ];
     }
 

@@ -15,7 +15,7 @@ class AuthRepository implements AuthRepositoryInterface
 
         try {
             $user = new User;
-            // $user->profile_picture = $data['profile_picture']->store('assets/user', 'public');
+            $user->profile_picture = $data['profile_picture']->store('assets/user', 'public');
             $user->name = $data['name'];
             $user->email = $data['email'];
             $user->password = bcrypt($data['password']);

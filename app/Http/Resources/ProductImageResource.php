@@ -14,6 +14,11 @@ class ProductImageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'product' => new ProductResource($this->whenLoaded('product')),
+            'image' => asset('storage/' . $this->image),
+            'is_thumbnail' => $this->is_thumbnail
+        ];
     }
 }

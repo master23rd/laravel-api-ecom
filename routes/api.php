@@ -19,7 +19,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('me', [AuthController::class, 'me']);
     Route::post('logout', [AuthController::class, 'logout']);
 
-    // Route::get('dashboard', [DashboardController::class, 'getDashboardData']);
+    Route::get('dashboard', [DashboardController::class, 'getDashboardData']);
 
     Route::apiResource('user', UserController::class);
     Route::get('user/all/paginated', [UserController::class, 'getAllPaginated']);
@@ -72,4 +72,4 @@ Route::get('store/username/{store}', [StoreController::class, 'showByUsername'])
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 
-//Route::post('/midtrans-callback', [MidtransController::class, 'callback']);
+Route::post('/midtrans-callback', [MidtransController::class, 'callback']);

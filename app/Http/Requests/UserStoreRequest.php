@@ -16,7 +16,8 @@ class UserStoreRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,id',
-            'password' => 'required|min:8'
+            'password' => 'required|min:8',
+            'profile_picture' => 'nullable|image|mimes:png,jpg',
         ];
     }
 
