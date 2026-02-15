@@ -30,7 +30,7 @@ class ProductRepository implements ProductRepositoryInterface
             if ($productCategoryId) {
                 $query->where('product_category_id', $productCategoryId);
             }
-        })->with('productImages');
+        })->with(['productImages','productCategory','productReviews']);
 
         if (auth()->check() && auth()->user()->hasRole('store')) {
             $query->where('store_id', auth()->user()->store->id ?? null);
@@ -69,7 +69,7 @@ class ProductRepository implements ProductRepositoryInterface
     public function getById(
         string $id
     ) {
-        $query = Product::where('id', $id)->with(['productImages', 'productReviews']);
+        $query = Product::where('id', $id)->with(['store','productImages','productCategory','productReviews']);
 
         return $query->first();
     }
@@ -77,7 +77,7 @@ class ProductRepository implements ProductRepositoryInterface
     public function getBySlug(
         string $slug
     ) {
-        $query = Product::where('slug', $slug)->with(['productImages', 'productReviews']);
+        $query = Product::where('slug', $slug)->with(['store','productImages','productCategory','productReviews']);
 
         return $query->first();
     }

@@ -5,8 +5,11 @@ namespace App\Repositories;
 use App\Interfaces\ProductCategoryRepositoryInterface;
 use App\Models\ProductCategory;
 use Exception;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+
+use function Symfony\Component\Clock\now;
 
 class ProductCategoryRepository implements ProductCategoryRepositoryInterface
 {
@@ -32,6 +35,13 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
 
         if ($exceute) {
             return $query->get();
+
+            $cacheKey = "categories.all.search_{$search}.isParent_{$isParent}.limit_{$limit}";
+            $cacheDuration = now()->addMinutes(60);
+
+            return Cache::remember($cacheKey,$cacheDuration, function () use ($query) {
+                return $query->get();
+            });
         }
 
         return $query;
