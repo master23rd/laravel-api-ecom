@@ -23,8 +23,8 @@ class ProductCategoryResource extends JsonResource
             'tagline' => $this->tagline,
             'description' => $this->description,
             'childerns' => ProductCategoryResource::collection($this->whenLoaded('childerns')),
-            'product_count' => $this->products->count(),
-            'childern_count' => $this->childerns->count()
+            'product_count' => $this->when(isset($this->products_count),$this->products_count), //optimize
+            'childern_count' => $this->when(isset($this->childern_count), $this->childern_count) //optimize - n+1 reduce
         ];
     }
 }
