@@ -14,7 +14,11 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $role = $this->roles->first()->name ?? '-';
+        //optimize - n+1 reduce
+        $role = $this->whenLoaded('roles', function(){
+            return $this->first()->name ?? '-';
+        }, '-');
+        
 
         return [
             'id' => $this->id,
@@ -22,10 +26,15 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $role,
-            'permissions' => $this->permissions,
-            'token' => $this->token,
-            'store' => $role === 'store' ? $this->store : null,
-            'buyer' => $role === 'buyer' ? $this->buyer : null,
+            'permissions' => $this->whenLoaded('permissions'), //optimize
+            'token' => $this->when(isset($this->token), $this->token), //optimize
+            'store' => $this->when(
+                $role === 'store',
+                $this->whenLoaded('store', fn() => new StoreResource($this->store)) //optimize
+            ),
+            'buyer' => $this->when(
+                $role === 'buyer', $this->whenLoaded('buyer', fn() => new BuyerResource($this->buyer)) //optimize
+            ),
         ];
     }
 }

@@ -12,7 +12,7 @@ class AuthRepository implements AuthRepositoryInterface
     public function register(array $data)
     {
         DB::beginTransaction();
-
+        
         try {
             $user = new User;
             $user->profile_picture = $data['profile_picture']->store('assets/user', 'public');

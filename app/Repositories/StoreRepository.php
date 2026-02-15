@@ -26,7 +26,7 @@ class StoreRepository implements StoreRepositoryInterface
             if ($isVerified !== null) {
                 $query->where('is_verified', $isVerified);
             }
-        });
+        })->with('user');
 
         $query->orderBy('created_at', 'desc');
 
@@ -64,7 +64,9 @@ class StoreRepository implements StoreRepositoryInterface
     public function getById(
         string $id
     ) {
-        $query = Store::where('id', $id);
+        $query = Store::where('id', $id)
+        ->withCount(['products','transactions'])
+        ->with('user');
 
         return $query->first();
     }
@@ -72,7 +74,9 @@ class StoreRepository implements StoreRepositoryInterface
     public function getByUsername(
         string $username
     ) {
-        $query = Store::where('username', $username);
+        $query = Store::where('username', $username)
+        ->withCount(['products','transactions'])
+        ->with('user');
 
         return $query->first();
     }
@@ -81,7 +85,9 @@ class StoreRepository implements StoreRepositoryInterface
     {
         $user = Auth::user();
 
-        $query = Store::where('user_id', $user->id);
+        $query = Store::where('user_id', $user->id)
+        ->withCount(['products','transactions'])
+        ->with('user');
 
         return $query->first();
     }

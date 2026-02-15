@@ -16,7 +16,7 @@ class StoreResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user' => new UserResource($this->user),
+            'user' => new UserResource($this->whenLoaded('user')), //optimize
             'name' => $this->name,
             'username' => $this->username,
             'logo' => asset('storage/' . $this->logo),
@@ -27,8 +27,8 @@ class StoreResource extends JsonResource
             'address' => $this->address,
             'postal_code' => $this->postal_code,
             'is_verified' => $this->is_verified,
-            'product_count' => $this->products->count(),
-            'transaction_count' => $this->transactions->count()
+            'product_count' => $this->when(isset($this->products_count),$this->products_count), //optimize
+            'transaction_count' => $this->when(isset($this->transactions_count), $this->transactions_count) //optimize - n+1 reduce
         ];
     }
 }
